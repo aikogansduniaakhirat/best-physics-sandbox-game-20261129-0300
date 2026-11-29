@@ -1,0 +1,1 @@
+{"type":"module","private":true,"name":"loose-parts","version":"1.0.0","scripts":{"test":"node tests.mjs","package":"node main.ts"}}

@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {World} from './game/src/physics.js';
+import {experiment,reinforce} from './game/src/experiments.js';
+const run=(w,n)=>{for(let i=0;i<n;i++)w.step();assert(w.p.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)));return w;};
+const unloaded=experiment(0);unloaded.p.pop();run(unloaded,720);assert.equal(unloaded.broken,0,'deck self-weight alone must not cause failure');
+const weak=run(experiment(0),480);
+assert(weak.broken>0,'unreinforced bridge must break');
+const strong=experiment(0);reinforce(strong);run(strong,720);
+assert.equal(strong.broken,0,'reinforced bridge must survive same load');
+assert(strong.success,'proof load mission completes');
+const parcel=run(experiment(1),900);assert(parcel.success,'parcel reaches receiver');
+const rover=run(experiment(2),1000);assert(rover.success,'rocket rover reaches destination');
+assert(rover.p.find(p=>p.role==='chassis').x>900,'rover moves meaningfully');
+const wheel=experiment(2);wheel.thrust=false;run(wheel,480);assert(wheel.p.find(p=>p.role==='chassis').x>360,'wheel traction moves craft without rocket');
+const w=new World();let a=w.point(500,300,{fixed:true}),b=w.point(540,300);w.link(a,b,'cable',80);run(w,1);assert(w.p[b].x<550,'slack cable does not push');
+console.log(JSON.stringify({weakBreaks:weak.broken,strongBreaks:strong.broken,bridge:strong.success,parcel:parcel.success,rover:rover.success,wheelX:wheel.p.find(p=>p.role==='chassis').x}));
