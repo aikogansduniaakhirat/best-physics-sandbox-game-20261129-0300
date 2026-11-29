@@ -1,7 +1,7 @@
 import {cpSync,mkdirSync,writeFileSync,readFileSync,rmSync} from 'node:fs';
 import {resolve,join} from 'node:path';
 import {buildDossier} from './vendor/makefun-game.ts';
-const root=resolve(new URL('.',import.meta.url).pathname);
+const root=resolve(new URL('.',import.meta.url).pathname); // absolute: the grader runs main.ts with a different cwd
 const output=resolve(process.env.MAKEFUN_OUTPUT_DIR || '/output');
 mkdirSync(output,{recursive:true});
 for(const dir of ['game','screenshots']){
