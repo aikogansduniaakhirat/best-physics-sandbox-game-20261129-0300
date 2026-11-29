@@ -1,11 +1,12 @@
 import {cpSync,mkdirSync,writeFileSync,readFileSync,rmSync} from 'node:fs';
 import {resolve,join} from 'node:path';
 import {buildDossier} from './vendor/makefun-game.ts';
+const root=resolve(new URL('.',import.meta.url).pathname);
 const output=resolve(process.env.MAKEFUN_OUTPUT_DIR || '/output');
 mkdirSync(output,{recursive:true});
 for(const dir of ['game','screenshots']){
  rmSync(join(output,dir),{recursive:true,force:true});
- cpSync(dir,join(output,dir),{recursive:true});
+ cpSync(join(root,dir),join(output,dir),{recursive:true});
 }
 const caps={text_max_bytes:163840,screenshots:{max:4,max_bytes:262144}};
 writeFileSync(join(output,'dossier.json'),buildDossier(output,caps));
